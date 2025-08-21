@@ -11,8 +11,8 @@ import warnings
 
 from datasets import load_dataset
 from tokenizers import Tokenizer
-from tokenizers.models import Wordlevel
-from tokenizers.trainers import WordlevelTrainer
+from tokenizers.models import WordLevel
+from tokenizers.trainers import WordLevelTrainer
 from tokenizers.pre_tokenizers import Whitespace
 
 from pathlib import Path
@@ -26,9 +26,9 @@ def get_all_sentences(ds, lang):
 def get_or_build_tokenizer(config, ds, lang):
     tokenizer_path = Path(config['tokenizer_file'.format(lang)])
     if not Path.exists(tokenizer_path):
-        tokenizer = Tokenizer(Wordlevel(unk_token='[UNK]'))
+        tokenizer = Tokenizer(WordLevel(unk_token='[UNK]'))
         tokenizer.pre_tokenizer = Whitespace()
-        trainer = WordlevelTrainer(special_tokens=["[UNK]", "[PAD]", "[SOS], [EOS]"], min_frequency=2)
+        trainer = WordLevelTrainer(special_tokens=["[UNK]", "[PAD]", "[SOS], [EOS]"], min_frequency=2)
         tokenizer.train_from_iterator(get_all_sentences(ds, lang), trainer=trainer)
         tokenizer.save(str(tokenizer_path))
     else:
@@ -132,4 +132,5 @@ def train_model(config):
             warnings.filterwarnings("ignore")
             config = get_config()
             train_model(config)
+
         
